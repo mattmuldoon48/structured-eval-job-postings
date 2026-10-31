@@ -162,6 +162,8 @@ Example structured label:
 3. Review the LLM draft label, accept it, or edit fields.
 4. Approved labels are appended to `data/labeled/labeled_jobs.jsonl`.
 
+When editing in `label_next.py`, press Enter to keep the current value or type `null` (case-insensitive) to clear a nullable field, such as an unstated salary, years of experience, location, or notes. The edited record is schema-validated before it is appended.
+
 To enter multiline raw postings interactively without model calls:
 
 ```bash

@@ -30,6 +30,8 @@ def prompt_edit_field(name: str, value: Any) -> Any:
     raw = input(f"{name} [{display}]: ").strip()
     if raw == "":
         return value
+    if raw.lower() == "null":
+        return None
     if name in {"required_skills", "nice_to_have_skills"}:
         return [item.strip() for item in raw.split(",") if item.strip()]
     if name in {"salary_min", "salary_max"}:
@@ -75,7 +77,10 @@ def run() -> None:
         accept = "no"
 
     if accept not in {"y", "yes"}:
-        console.print("Editing fields. Press Enter to keep the current value.\n")
+        console.print(
+            "Editing fields. Press Enter to keep the current value, "
+            "or type null to clear a nullable field.\n"
+        )
         data = draft.model_dump(mode="json")
         for field in data:
             data[field] = prompt_edit_field(field, data[field])
