@@ -323,6 +323,8 @@ Both live and replay evaluation require at least one selected example. An empty/
 
 Replay does not carry over the source run's failure or completeness metadata: it reads only the selected prediction records, sets `requested_examples` to their count, and sets `failed_examples` to `0`. If a live run stopped early, replay can pass every quality gate on its successfully saved subset. Before treating a replay as a full-dataset result, check the original run's `summary.json` and any `errors.jsonl` against the intended example count. Replay success does not establish that the original extraction completed.
 
+Replay report metadata describes the scoring run, not the original extraction configuration: `model` is `"replay"`, `prompt` is `"replay:<prediction-file-path>"`, and `replay_source_path` records the input prediction path. Passing `--prompt` during replay has no effect. Keep the original live run's `summary.json` alongside its predictions to retain the recorded generating model and prompt path; replay does not recover them.
+
 Compare two eval runs:
 
 ```bash
