@@ -22,7 +22,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--prompt",
         default="extract_v4.txt",
-        help="Prompt file under prompts/ or an explicit path.",
+        help="Prompt path relative to the repository's prompts/ directory, or an absolute path.",
     )
     parser.add_argument(
         "--limit-per-split",

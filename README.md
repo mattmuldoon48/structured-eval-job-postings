@@ -235,7 +235,7 @@ Run the extraction eval against the labeled dataset with the default prompt, `ex
 python scripts/run_eval.py
 ```
 
-Run a specific prompt version:
+Select a prompt for `run_eval.py` or `run_benchmark.py` using a path relative to the repository's `prompts/` directory (for example, `extract_v2.txt`, not `prompts/extract_v2.txt`), or an absolute path to a custom prompt:
 
 ```bash
 python scripts/run_eval.py --prompt extract_v2.txt
