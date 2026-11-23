@@ -22,8 +22,8 @@ This document explains how to label each field for structured extraction from jo
   - If the posting is unclear or uses generic terms, use `unknown`.
 
 - `location`
-  - Use the city, region, or country as listed.
-  - If the posting is fully remote, use `null` and rely on `remote_policy`.
+  - Use the job location or eligibility geography stated in the posting, including for fully remote roles.
+  - Do not use company headquarters unless the posting identifies it as the role location. Use `null` when no job location or eligibility geography is stated.
 
 - `remote_policy`
   - Choose one of: `onsite`, `hybrid`, `remote`, `unknown`.
