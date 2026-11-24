@@ -83,7 +83,7 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
-3. For live labeling, evaluation, or benchmarks, copy the example environment file. Local checks and batch previews need neither `.env` nor an API key after dependency installation.
+3. For LLM-assisted labeling, live evaluation, or benchmarks, copy the example environment file. Manual labeling, local checks, and batch previews need neither `.env` nor an API key after dependency installation.
 
 ```bash
 cp .env.example .env
@@ -110,7 +110,7 @@ Run the standard live dev/test benchmark:
 make benchmark
 ```
 
-Live labeling and eval commands require an OpenAI API key. CI uses replay-mode scoring where possible so the public checks do not require API credentials or spend tokens.
+LLM-assisted labeling and live eval commands require an OpenAI API key. CI uses replay-mode scoring where possible so the public checks do not require API credentials or spend tokens.
 
 Workload limits must be positive integers: use `--limit` for batch labeling, draft review, and live/replay evaluation, or `--limit-per-split` for benchmarking. Omitting the option processes all eligible records in the selected scope. Zero and negative values exit with usage status `2` before processing starts; zero is not a dry-run mode. Use `label_batch.py --dry-run` to preview labeling, or replay saved predictions for local scoring without model calls.
 
@@ -161,6 +161,14 @@ Example structured label:
 2. Run `python scripts/label_next.py`.
 3. Review the LLM draft label, accept it, or edit fields.
 4. Approved labels are appended to `data/labeled/labeled_jobs.jsonl`.
+
+To label manually without model calls, clear the key for this command:
+
+```bash
+OPENAI_API_KEY= python scripts/label_next.py
+```
+
+The empty process-environment value takes precedence over a key in `.env`. The command opens the field editor with schema defaults instead of an LLM draft, validates your entries, and appends the label to the same labeled-data file.
 
 When editing in `label_next.py`, press Enter to keep the current value or type `null` (case-insensitive) to clear a nullable field, such as an unstated salary, years of experience, location, or notes. The edited record is schema-validated before it is appended.
 
