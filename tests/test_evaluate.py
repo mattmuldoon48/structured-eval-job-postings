@@ -210,6 +210,26 @@ def test_score_prediction_records_scores_replay_records():
     assert usage_records == [records[0]["usage"]]
 
 
+def test_overall_score_excludes_diagnostic_exact_metrics():
+    expected = JobPostingLabel(
+        company="Acme Corp", required_skills=["Python development"],
+    )
+    actual = JobPostingLabel(company="Acme", required_skills=["Python"])
+
+    summary, _, _ = score_prediction_records([{
+        "id": "job-partial",
+        "expected": expected.model_dump(mode="json"),
+        "actual": actual.model_dump(mode="json"),
+    }])
+
+    assert summary["exact_accuracy"]["company"] == 0.0
+    assert summary["normalized_text_score"]["company"] == pytest.approx(2 / 3)
+    assert summary["exact_list_f1"]["required_skills"] == 0.0
+    assert summary["soft_list_f1"]["required_skills"] == 1.0
+    # Twelve perfect components plus the company's normalized score, equally weighted.
+    assert summary["overall_mean_score"] == pytest.approx(38 / 39)
+
+
 def test_flatten_summary_metrics_includes_nested_scores_and_usage():
     metrics = flatten_summary_metrics(
         {
