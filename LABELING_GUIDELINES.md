@@ -55,6 +55,8 @@ This document explains how to label each field for structured extraction from jo
   - If the posting does not distinguish optional skills, keep this list empty.
   - Aim for the main 0-8 optional skills rather than every item in a preferred section.
 
+For both skill lists, remove repeated entries and place each skill in only one category according to the posting. Validation compares skills case-insensitively after trimming surrounding whitespace: `"Python"` and `" python "` count as the same skill, both within a list and across the two lists. Duplicates and cross-category overlap are rejected, not automatically merged.
+
 - `security_clearance_required`
   - Use `true` when the posting explicitly requests clearance.
   - Use `false` when the posting does not require it or does not mention it.
