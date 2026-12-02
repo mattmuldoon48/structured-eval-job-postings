@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from scripts import run_eval
 from structured_eval.evaluate import score_prediction_records
+from structured_eval.llm_client import LLMResult
 
 
 class FrozenClock:
@@ -166,3 +167,64 @@ def test_live_eval_rejects_empty_selection_before_model_setup(tmp_path, monkeypa
         run_eval.run()
 
     assert not any(path.is_file() for path in reports.rglob("*"))
+
+
+def test_live_eval_preserves_completed_results_and_exits_on_extraction_failure(
+    tmp_path, monkeypatch
+):
+    raw = tmp_path / "raw.jsonl"
+    labels = tmp_path / "labels.jsonl"
+    reports = tmp_path / "runs"
+    expected = {"company": "Acme", "remote_policy": "hybrid"}
+    ids = ["completed", "failed", "unattempted"]
+    raw.write_text(
+        "".join(json.dumps({"id": job_id, "text": "Acme hybrid role"}) + "\n" for job_id in ids),
+        encoding="utf-8",
+    )
+    labels.write_text(
+        "".join(json.dumps({"id": job_id, **expected}) + "\n" for job_id in ids),
+        encoding="utf-8",
+    )
+
+    class OfflineClient:
+        model = "offline-test"
+        calls = 0
+
+        def generate_with_usage(self, messages):
+            self.calls += 1
+            assert self.calls <= 2, "Evaluation must stop after invalid extraction"
+            response = expected if self.calls == 1 else {**expected, "remote_policy": "sometimes"}
+            return LLMResult(content=json.dumps(response), latency_seconds=0.1)
+
+    client = OfflineClient()
+    monkeypatch.setattr(run_eval, "RAW_PATH", raw)
+    monkeypatch.setattr(run_eval, "LABELED_PATH", labels)
+    monkeypatch.setattr(run_eval, "REPORTS_DIR", reports)
+    monkeypatch.setattr(run_eval.LLMClient, "from_env", lambda: client)
+    monkeypatch.setattr(sys, "argv", ["run_eval.py", "--min-overall", "1"])
+
+    with pytest.raises(SystemExit) as error:
+        run_eval.run()
+
+    assert error.value.code == 1
+    assert client.calls == 2
+    run_dir, = reports.iterdir()
+    summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+    assert summary["requested_examples"] == 3
+    assert summary["examples"] == 1
+    assert summary["failed_examples"] == 1
+    assert summary["overall_mean_score"] == 1.0
+    assert summary["quality_gate_failures"] == []
+    predictions = [
+        json.loads(line)
+        for line in (run_dir / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert [record["id"] for record in predictions] == ["completed"]
+    assert predictions[0]["actual"] == predictions[0]["expected"]
+    errors = [
+        json.loads(line)
+        for line in (run_dir / "errors.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert [(record["id"], record["error_type"]) for record in errors] == [
+        ("failed", "ValidationError")
+    ]

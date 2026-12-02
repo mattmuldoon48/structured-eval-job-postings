@@ -398,7 +398,7 @@ Each `reports/runs/<run-id>/` directory contains:
 - `predictions.jsonl` — one expected/predicted record per completed example; use this file for replay and mismatch analysis
 - `errors.jsonl` — written only when a live run stops on a model, parsing, or validation exception
 
-Check `failed_examples` in `summary.json` and review `errors.jsonl` before treating a live run as complete. A partial run can still contain valid predictions for examples completed before the failure.
+Check `failed_examples` in `summary.json` and review `errors.jsonl` before treating a live run as complete. A partial run can still contain valid predictions for examples completed before the failure. Live extraction stops at the first extraction exception and exits with status `1` even if completed predictions pass every quality gate. `requested_examples` includes unattempted records; `failed_examples` counts encountered failures, not all unfinished records.
 
 Evaluation runs atomically reserve separate directories with a timestamp prefix and a unique suffix in the run ID. Runs started in the same second therefore do not share or overwrite artifacts. Use the paths printed by the runner for replay and comparison rather than constructing a directory name from the timestamp alone.
 
