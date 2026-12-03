@@ -172,6 +172,8 @@ The empty process-environment value takes precedence over a key in `.env`. The c
 
 When editing in `label_next.py`, press Enter to keep the current value or type `null` (case-insensitive) to clear a nullable field, such as an unstated salary, years of experience, location, or notes. The edited record is schema-validated before it is appended.
 
+In both `label_next.py` and `review_drafts.py`, enter `required_skills` and `nice_to_have_skills` as comma-separated names, such as `Python, SQL`, without JSON brackets or quotes. Enter a single comma (`,`) to clear a skill list; pressing Enter keeps its current contents. Do not enter `[]`: the editor treats it as a literal skill. Skill lists are not nullable, so `null` is not a way to clear them.
+
 To enter multiline raw postings interactively without model calls:
 
 ```bash
@@ -206,7 +208,7 @@ python scripts/review_drafts.py
 
 Accepting a draft validates it against `JobPostingLabel` before saving and sets the entire `labeling_notes` field to `null`, not just the review marker. Use Edit instead if you need to retain a human rationale: replace the notes with your reviewed explanation and remove `needs human review`. Keeping that phrase leaves the edited record in the review queue on the next invocation.
 
-In Edit, an empty response keeps the current field value; enter the literal `null` to clear nullable notes. Each successful Accept or Edit saves immediately. Skip and Quit do not save the current draft, but do not undo earlier saves. If validation fails, the command stops and leaves that draft unchanged on disk; correct it before reviewing it again.
+In Edit, an empty response keeps the current field value; enter the literal `null` to clear nullable notes. For skill lists, use the comma-separated entry and clearing syntax described above. Each successful Accept or Edit saves immediately. Skip and Quit do not save the current draft, but do not undo earlier saves. If validation fails, the command stops and leaves that draft unchanged on disk; correct it before reviewing it again.
 
 ## Validation
 
