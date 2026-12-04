@@ -162,6 +162,21 @@ Example structured label:
 3. Review the LLM draft label, accept it, or edit fields.
 4. Approved labels are appended to `data/labeled/labeled_jobs.jsonl`.
 
+The source preview shows at most the first 800 characters in `label_next.py` and 1,200 in `review_drafts.py`, followed by `...` when truncated. These are display limits; draft generation receives the full posting. Before approving or manually labeling a truncated posting, inspect its complete source from the repository root (replace `job-003` with the displayed ID):
+
+```bash
+python - job-003 <<'PY'
+import json
+import sys
+from pathlib import Path
+
+with Path("data/raw/job_postings.jsonl").open(encoding="utf-8") as stream:
+    records = (json.loads(line) for line in stream if line.strip())
+    record = next(row for row in records if row["id"] == sys.argv[1])
+print(record["text"])
+PY
+```
+
 To label manually without model calls, clear the key for this command:
 
 ```bash
