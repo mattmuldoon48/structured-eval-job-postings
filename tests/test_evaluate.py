@@ -28,6 +28,25 @@ def test_soft_list_f1_scores_related_skill_phrases():
     assert score > 0.5
 
 
+@pytest.mark.parametrize(
+    "abbreviation, expansion",
+    [("RAG", "retrieval-augmented generation"), ("GenAI", "generative AI")],
+)
+def test_multiword_synonyms_receive_soft_credit_without_exact_credit(abbreviation, expansion):
+    for expected, actual in ((abbreviation, expansion), (expansion, abbreviation)):
+        summary, mismatches, _ = score_prediction_records([
+            {
+                "id": "synonym",
+                "expected": JobPostingLabel(required_skills=[expected]).model_dump(mode="json"),
+                "actual": JobPostingLabel(required_skills=[actual]).model_dump(mode="json"),
+            }
+        ])
+        assert summary["soft_list_f1"]["required_skills"] == 1.0
+        assert summary["exact_list_f1"]["required_skills"] == 0.0
+        assert mismatches == []
+    assert soft_list_f1([abbreviation], ["Python"]) == 0.0
+
+
 def test_example_mismatches_includes_partial_text_and_skill_misses():
     expected = JobPostingLabel(
         company="Acme Corp",

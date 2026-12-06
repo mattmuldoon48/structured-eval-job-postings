@@ -95,9 +95,9 @@ def token_set(value: str) -> set[str]:
         return set()
     tokens = set()
     for token in normalized.split():
-        token = SKILL_SYNONYMS.get(token, token)
-        if token not in STOPWORDS:
-            tokens.add(token)
+        for expanded_token in SKILL_SYNONYMS.get(token, token).split():
+            if expanded_token not in STOPWORDS:
+                tokens.add(expanded_token)
     return tokens
 
 

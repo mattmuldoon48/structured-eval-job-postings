@@ -38,6 +38,8 @@ Field metrics are averaged over scored examples; skill-list F1 is computed per e
 
 Soft list F1 is a lexical heuristic, not semantic grading. Phrase similarity uses token overlap after case/punctuation normalization, a small synonym map, and stopword removal. Precision averages each predicted phrase's best match against the expected phrases; recall does the reverse, then the two are combined as F1. Matches are independent, not one-to-one: the same phrase can supply the best match for multiple phrases.
 
+Multiword synonym expansions contribute individual tokens: `RAG` and `retrieval-augmented generation` receive soft list F1 `1.0` but exact list F1 `0.0`; `GenAI` and `generative AI` also receive full soft credit. Earlier scorer versions treated each expansion as one token, under-scoring these pairs. Replay both saved prediction sets with the same corrected scorer before comparing runs; historical scores are not directly comparable across this correction.
+
 For example, expected skills `["Python", "Python development"]` and predicted skills `["Python"]` receive soft list F1 `1.0`, because `development` is a stopword and both expected phrases match the same prediction. Exact list F1 is `2/3` for that example. Review exact and soft scores alongside the saved labels; a perfect soft score does not establish that every distinct requirement was extracted.
 
 ## Test split limitations
