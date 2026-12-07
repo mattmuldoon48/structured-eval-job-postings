@@ -388,6 +388,8 @@ python scripts/run_eval.py --limit 1
 python scripts/run_benchmark.py --limit-per-split 1
 ```
 
+Evaluation limits select the first eligible records, not a random sample. Live evaluation follows `data/labeled/labeled_jobs.jsonl` order; replay follows the saved prediction file's order. Any `--split` filter is applied before `--limit`, and `--limit-per-split N` selects up to N records separately from each benchmark split. Repeating a limited run on unchanged inputs selects the same IDs. Omit the limit to evaluate the entire selected split or dataset.
+
 The eval runner:
 
 - generates model predictions for each raw job posting
