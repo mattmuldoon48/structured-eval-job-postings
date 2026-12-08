@@ -277,3 +277,30 @@ def test_compare_summaries_returns_candidate_minus_baseline_delta():
 
     assert by_metric["overall_mean_score"]["delta"] == pytest.approx(0.1)
     assert by_metric["exact_accuracy.remote_policy"]["delta"] == pytest.approx(-0.1)
+
+
+@pytest.mark.parametrize(
+    "baseline_cost, candidate_cost, expected_delta",
+    [(None, 0.25, 0.25), (0.25, None, -0.25)],
+)
+def test_compare_summaries_preserves_missing_cost_metrics(
+    baseline_cost, candidate_cost, expected_delta
+):
+    baseline = {
+        "overall_mean_score": 0.8,
+        "cost_estimate": None if baseline_cost is None else {"total_cost_usd": baseline_cost},
+    }
+    candidate = {
+        "overall_mean_score": 0.8,
+        "cost_estimate": None if candidate_cost is None else {"total_cost_usd": candidate_cost},
+    }
+
+    by_metric = {row["metric"]: row for row in compare_summaries(baseline, candidate)}
+
+    assert by_metric["cost.total_cost_usd"] == {
+        "metric": "cost.total_cost_usd",
+        "baseline": baseline_cost,
+        "candidate": candidate_cost,
+        "delta": expected_delta,
+    }
+    assert by_metric["overall_mean_score"]["delta"] == 0.0
