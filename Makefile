@@ -26,6 +26,11 @@ check-dataset:
 	$(PYTHON) scripts/check_dataset.py
 
 ci: test validate check-dataset
+	$(PYTHON) scripts/run_eval.py \
+		--replay-predictions tests/fixtures/replay_predictions.jsonl \
+		--min-overall 0.99 \
+		--min-metric exact_accuracy.seniority=1.0 \
+		--min-metric soft_list_f1.required_skills=1.0
 
 eval:
 	$(PYTHON) scripts/run_eval.py

@@ -21,19 +21,5 @@ jobs:
       - name: Install package
         run: python -m pip install -e .
 
-      - name: Run tests
-        run: python -m pytest -q
-
-      - name: Validate labeled data
-        run: python scripts/validate_labels.py
-
-      - name: Check dataset integrity
-        run: python scripts/check_dataset.py
-
-      - name: Run replay eval quality gate
-        run: |
-          python scripts/run_eval.py \
-            --replay-predictions tests/fixtures/replay_predictions.jsonl \
-            --min-overall 0.99 \
-            --min-metric exact_accuracy.seniority=1.0 \
-            --min-metric soft_list_f1.required_skills=1.0
+      - name: Run non-API CI checks
+        run: make ci PYTHON=python

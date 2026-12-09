@@ -233,7 +233,7 @@ Run label validation for all labeled examples:
 python scripts/validate_labels.py
 ```
 
-Run the local non-API checks:
+Run the individual tests and data checks:
 
 ```bash
 python -m pytest -q
@@ -243,14 +243,13 @@ python scripts/check_dataset.py
 
 Each split record must use the string `"dev"` or `"test"` for `split`. The dataset checker reports invalid split values—including JSON arrays or objects—alongside ID-alignment and draft-label failures, then exits with status `1`; it does not coerce malformed split values into an assignment.
 
-Or use the convenience command:
+Run all non-API CI checks, including the fixture replay quality gate:
 
 ```bash
 make ci
 ```
 
-GitHub Actions runs these checks on pushes and pull requests.
-CI also runs a replay-mode eval quality gate against a small fixture, which exercises scoring without requiring an API key.
+GitHub Actions runs the same `make ci` target on pushes and pull requests. After tests and data checks pass, it replays saved fixture predictions with overall, seniority, and required-skill quality gates; no API credentials are needed. The replay writes ignored artifacts under `reports/runs/`. The three individual commands above omit this replay gate.
 
 ## Evaluation
 
