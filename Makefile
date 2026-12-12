@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: help install test validate check-dataset ci eval benchmark benchmark-smoke
+.PHONY: help install test validate check-dataset replay-benchmark ci eval benchmark benchmark-smoke
 
 help:
 	@echo "Common commands:"
@@ -8,6 +8,7 @@ help:
 	@echo "  make test             Run unit tests"
 	@echo "  make validate         Validate labeled JSONL records"
 	@echo "  make check-dataset    Check raw/labeled/split consistency"
+	@echo "  make replay-benchmark Verify all archived predictions with current labels"
 	@echo "  make ci               Run local non-API CI checks"
 	@echo "  make eval             Run full live eval with the default prompt"
 	@echo "  make benchmark        Run live dev/test benchmark"
@@ -25,7 +26,10 @@ validate:
 check-dataset:
 	$(PYTHON) scripts/check_dataset.py
 
-ci: test validate check-dataset
+replay-benchmark:
+	$(PYTHON) scripts/replay_benchmark.py
+
+ci: test validate check-dataset replay-benchmark
 	$(PYTHON) scripts/run_eval.py \
 		--replay-predictions tests/fixtures/replay_predictions.jsonl \
 		--min-overall 0.99 \

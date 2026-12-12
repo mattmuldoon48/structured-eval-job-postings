@@ -1,0 +1,142 @@
+{
+  "cross_split_matches": [
+    {
+      "id": "job-018",
+      "matches": "job-014",
+      "reason": "same employer and title"
+    }
+  ],
+  "exposed_test_ids": [
+    "job-003",
+    "job-006",
+    "job-009",
+    "job-013",
+    "job-016",
+    "job-018",
+    "job-019",
+    "job-020",
+    "job-022",
+    "job-024",
+    "job-026",
+    "job-031",
+    "job-033"
+  ],
+  "extracted": "2026-05-24",
+  "invalid_predictions": {
+    "job-055": [
+      "Value error, required_skills and nice_to_have_skills must not overlap: computer vision, edge deployment, robotics"
+    ]
+  },
+  "model": "gpt-4.1-mini",
+  "prompt": "extract_v4.txt",
+  "prompt_comparison_size": 34,
+  "scores": {
+    "all": {
+      "exact_accuracy": {
+        "company": 0.96875,
+        "employment_type": 0.953125,
+        "location": 0.78125,
+        "remote_policy": 0.75,
+        "required_years_experience": 0.9375,
+        "salary_max": 0.984375,
+        "salary_min": 0.96875,
+        "security_clearance_required": 0.984375,
+        "seniority": 0.921875,
+        "sponsorship_available": 0.96875,
+        "title": 0.921875
+      },
+      "exact_list_f1": {
+        "nice_to_have_skills": 0.64619675,
+        "required_skills": 0.69565748
+      },
+      "examples": 64,
+      "normalized_text_score": {
+        "company": 0.98125,
+        "location": 0.89713542,
+        "title": 0.96755952
+      },
+      "overall_mean_score": 0.90460351,
+      "schema_valid": 63,
+      "soft_list_f1": {
+        "nice_to_have_skills": 0.66879124,
+        "required_skills": 0.77635952
+      },
+      "valid_only_mean": 0.9189623
+    },
+    "dev": {
+      "exact_accuracy": {
+        "company": 0.97674419,
+        "employment_type": 0.95348837,
+        "location": 0.8372093,
+        "remote_policy": 0.69767442,
+        "required_years_experience": 0.93023256,
+        "salary_max": 0.97674419,
+        "salary_min": 0.97674419,
+        "security_clearance_required": 0.97674419,
+        "seniority": 0.90697674,
+        "sponsorship_available": 0.95348837,
+        "title": 0.90697674
+      },
+      "exact_list_f1": {
+        "nice_to_have_skills": 0.69809015,
+        "required_skills": 0.72217304
+      },
+      "examples": 43,
+      "normalized_text_score": {
+        "company": 0.97674419,
+        "location": 0.92403101,
+        "title": 0.95503876
+      },
+      "overall_mean_score": 0.90411702,
+      "schema_valid": 42,
+      "soft_list_f1": {
+        "nice_to_have_skills": 0.72276578,
+        "required_skills": 0.80284845
+      },
+      "valid_only_mean": 0.92564361
+    },
+    "test": {
+      "exact_accuracy": {
+        "company": 0.95238095,
+        "employment_type": 0.95238095,
+        "location": 0.66666667,
+        "remote_policy": 0.85714286,
+        "required_years_experience": 0.95238095,
+        "salary_max": 1.0,
+        "salary_min": 0.95238095,
+        "security_clearance_required": 1.0,
+        "seniority": 0.95238095,
+        "sponsorship_available": 1.0,
+        "title": 0.95238095
+      },
+      "exact_list_f1": {
+        "nice_to_have_skills": 0.53993884,
+        "required_skills": 0.64136371
+      },
+      "examples": 21,
+      "normalized_text_score": {
+        "company": 0.99047619,
+        "location": 0.84206349,
+        "title": 0.99319728
+      },
+      "overall_mean_score": 0.90559968,
+      "schema_valid": 21,
+      "soft_list_f1": {
+        "nice_to_have_skills": 0.55827193,
+        "required_skills": 0.72212026
+      },
+      "valid_only_mean": 0.90559968
+    }
+  },
+  "sha256": {
+    "data/labeled/labeled_jobs.jsonl": "7702c098cc0bd69c10243f9c096ddf769e81645530e5136a12168ad7797c39f5",
+    "data/raw/job_postings.jsonl": "4c2e5f48b1d4e39d8bcc72616f6a23d5e7c130f337aff4c9db7ff6d0cd750375",
+    "data/splits/job_splits.jsonl": "fd7913e76abadd15ffe7b875a905abbef7d059ffbcee67271cccb607eb59728c",
+    "prompts/extract_v4.txt": "616d0ee19673089cc26bcefedfd724074efb8fdafa18adb3f77035459ef83f0f",
+    "reports/examples/v4/predictions.jsonl": "7e595239fc4bf6e57ceb47baf055718e77b041b8c4c12cc800207f76027b15b8",
+    "src/structured_eval/benchmark.py": "3c4831993ba9504da7a13f665b4d142b7214351cdacedd9acdd276c236ba7ea6",
+    "src/structured_eval/evaluate.py": "72953ed00c79e46364a72ee547a6fb53ae9cca3fe1f035bfb85f30011f76d66d",
+    "src/structured_eval/holdout.py": "5a27d778acd6e65b3956c6e7b0e36e4c8dff57fa47b7d18619786b05e8bb2f37",
+    "src/structured_eval/schema.py": "aaa6d85b6f1c10c0934408931409e36522a5c9a5c5d5292a824e1da2d74ca4a2"
+  }
+}

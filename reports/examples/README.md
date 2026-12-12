@@ -1,17 +1,11 @@
-# Benchmark Artifact Examples
+# Offline benchmark replay
 
-This directory is for small, sanitized examples of benchmark artifacts that reviewers can inspect without running live API calls.
+Run `make replay-benchmark` from the repository root after installation. It uses the checked-in data and makes no model requests.
 
-No real benchmark artifact bundle is currently committed here. Do not treat this directory as evidence for the README benchmark numbers until a real run bundle is added.
+- [Predictions](v4/predictions.jsonl) contain the scored fields from the May 24, 2026 dev and test runs, their IDs, split and prior prompt-comparison membership. The model was `gpt-4.1-mini` and the recorded prompt name was `extract_v4.txt`. Free-text notes, duplicate expected labels, request metadata and raw prompts are excluded.
+- [Summary](v4/summary.json) records the scores, rejected IDs, split overlap and SHA-256 fingerprints of the replay inputs. The prompt hash describes the checked-in prompt at replay time. Historical runs recorded its filename only.
+- [Benchmark notes](../../docs/benchmark_snapshot.md) explain how the current schema and scorer affect the result.
 
-A real artifact bundle should include:
+The full replay checks each prediction against the reviewed label for the same ID. It rejects missing IDs, duplicates, unexpected IDs, wrong splits and incomplete field sets. The original invalid output for `job-055` remains visible and scores zero. Any difference from the expected validation failures or scores causes CI to fail.
 
-- `summary.json` — run metadata, examples scored, field metrics, quality gates, usage, and cost estimate when available
-- `report.md` — markdown rendering of the same run for quick review
-- `predictions.jsonl` — per-example expected and actual labels, with any sensitive or proprietary text removed
-- prompt name or prompt hash
-- model name
-- exact command used to produce the run
-- run date
-
-Live runs write full artifacts under `reports/runs/<run-id>/`. That path is gitignored so local benchmark output is not accidentally committed. Copy only intentional, reviewed, sanitized examples into this directory.
+To review a deliberate change, run `python scripts/replay_benchmark.py` first. Inspect the predictions, labels and scorer, then run `python scripts/replay_benchmark.py --write` and review the diff. Keep a separate snapshot for a new model run. Never copy the full contents of an ignored run directory into source control.

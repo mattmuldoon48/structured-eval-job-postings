@@ -304,3 +304,22 @@ def test_compare_summaries_preserves_missing_cost_metrics(
         "delta": expected_delta,
     }
     assert by_metric["overall_mean_score"]["delta"] == 0.0
+
+
+@pytest.mark.parametrize(
+    "first, second",
+    [
+        ("C", "C++"), ("C#", "C++"), ("C#", "C"), (".NET", "net"),
+        ("C++", "C#/.NET"), ("Security+", "Security"), ("F#", "F"),
+    ],
+)
+def test_skill_punctuation_preserves_distinct_names(first, second):
+    assert soft_list_f1([first], [second]) == 0.0
+    assert soft_list_f1([second], [first]) == 0.0
+
+
+@pytest.mark.parametrize(
+    "first, second", [("C++", "c++."), ("C#/.NET", "C#.NET"), ("C/C++", "C, C++")]
+)
+def test_skill_tokens_tolerate_case_and_separators(first, second):
+    assert soft_list_f1([first], [second]) == 1.0

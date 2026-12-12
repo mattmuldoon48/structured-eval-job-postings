@@ -89,12 +89,14 @@ def normalized_text(value: Any) -> str | None:
     return value or None
 
 
+# Tokenize language names before punctuation is discarded. Keep suffixes
+# only when attached to a word so standalone punctuation remains a separator.
+_SKILL_TOKEN = re.compile(r"(?<![a-z0-9])\.net\b|[a-z0-9]+(?:\+\+?|#)?")
+
+
 def token_set(value: str) -> set[str]:
-    normalized = normalized_text(value)
-    if normalized is None:
-        return set()
     tokens = set()
-    for token in normalized.split():
+    for token in _SKILL_TOKEN.findall(value.lower()):
         for expanded_token in SKILL_SYNONYMS.get(token, token).split():
             if expanded_token not in STOPWORDS:
                 tokens.add(expanded_token)

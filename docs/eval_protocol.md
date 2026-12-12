@@ -16,11 +16,23 @@ Split assignments live in `data/splits/job_splits.jsonl`. They are generated det
 
 The current checked-in split contains 43 dev examples and 21 test examples. The split is deterministic so future reruns keep the same examples in each split unless the seed, ratios, or input IDs change.
 
-## Prompt iteration split
+## Exposure and schema drift
 
-Prompt work should be iterated on the dev split. The test split should be used as a held-out check after prompt changes are selected.
+The 34-example prompt comparison included 13 of the current 21 test IDs. The remaining eight have also been scored. Treat the whole 64-example set as development and regression data going forward. The historical assignments stay fixed so published scores can be checked.
 
-The historical prompt table in the README is useful for context, but the repository does not currently commit the original per-run artifacts for those historical numbers. Treat the current dev/test protocol as the reproducible workflow for future prompt changes.
+The [offline replay](../reports/examples/README.md) joins IDs to the current reviewed labels and checks each saved prediction against today's schema. It assigns a rejected record zero across all 13 fields and also reports a valid-only mean. Ordinary live runs still stop at the first invalid extraction. The generic CLI replay uses the saved expected labels, so it serves a different purpose.
+
+## Screening a future holdout
+
+Prepare a separate JSONL file with one candidate per line. Use the same posting text you intend to evaluate. Supply the employer and title if known, or JSON null when missing.
+
+```json
+{"id":"new-001","company":"Example Co","title":"Data Engineer","text":"Maintain data infrastructure for a regional transit network."}
+```
+
+Run `python scripts/check_holdout.py candidates.jsonl`. It compares every candidate with the 64 existing postings and earlier candidates. Reused IDs, matching normalized employer and title, identical normalized text or a Jaccard similarity of at least 0.80 on five-word sequences trigger a nonzero exit. The current split has one flagged pair, `job-014` and `job-018`. It shares an employer and role.
+
+Review flagged pairs manually. Keep related postings together, freeze the reviewed holdout and select prompts using only development data. This lexical screen can miss paraphrases. It cannot establish whether a model has seen a posting elsewhere.
 
 ## Overall score calculation
 
@@ -36,6 +48,8 @@ Field metrics are averaged over scored examples; skill-list F1 is computed per e
 
 ### Soft skill matching limitations
 
+Technical suffixes such as `++`, `#` and the leading dot in `.NET` carry meaning. Tokenization keeps them, so `C#` and `C++` earn zero overlap when compared in isolation.
+
 Soft list F1 is a lexical heuristic, not semantic grading. Phrase similarity uses token overlap after case/punctuation normalization, a small synonym map, and stopword removal. Precision averages each predicted phrase's best match against the expected phrases; recall does the reverse, then the two are combined as F1. Matches are independent, not one-to-one: the same phrase can supply the best match for multiple phrases.
 
 Multiword synonym expansions contribute individual tokens: `RAG` and `retrieval-augmented generation` receive soft list F1 `1.0` but exact list F1 `0.0`; `GenAI` and `generative AI` also receive full soft credit. Earlier scorer versions treated each expansion as one token, under-scoring these pairs. Replay both saved prediction sets with the same corrected scorer before comparing runs; historical scores are not directly comparable across this correction.
@@ -50,7 +64,7 @@ Small test-set changes can move field metrics noticeably, especially for sparse 
 
 ## Improvements with more time
 
-- Commit sanitized benchmark artifact bundles for important runs, including `summary.json`, `report.md`, `predictions.jsonl`, prompt version, model, command, and run date.
+- Capture the original provider model revision and prompt hash at generation time for the next run.
 - Expand the reviewed dataset with more remote/hybrid, multi-location, salary, sponsorship, and clearance examples.
 - Add a second label-review pass or spot audit for ambiguous fields such as remote policy and location.
 - Keep prompt iteration on dev and reserve test for final checks; add a larger frozen test split before making stronger claims.

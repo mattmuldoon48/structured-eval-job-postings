@@ -2,67 +2,34 @@
 
 [![CI](https://github.com/mattmuldoon48/structured-eval-job-postings/actions/workflows/ci.yml/badge.svg)](https://github.com/mattmuldoon48/structured-eval-job-postings/actions/workflows/ci.yml)
 
-A production-style Python LLM evaluation harness for structured extraction from job postings. It combines human-reviewed labels, Pydantic schema validation, prompt versioning, deterministic dev/test splits, and benchmark reports for measuring structured-output quality over time.
+This Python benchmark checks how accurately a language model extracts 13 fields from job postings. It joins saved predictions to human-reviewed labels, checks the schema and reports mistakes down to individual fields. Run the full replay locally without an API key.
 
-Current benchmark: `gpt-4.1-mini` with `extract_v4.txt` scores `0.920` overall on 64 reviewed job postings, with a `0.906` held-out test score.
+## Results you can reproduce
 
-## Why this exists
+After [setup](#setup), run `make replay-benchmark`. The [archived predictions](reports/examples/v4/predictions.jsonl) came from `gpt-4.1-mini` with `extract_v4.txt` on May 24, 2026. The [snapshot](reports/examples/v4/summary.json) uses the current labels, schema and scorer.
 
-This project demonstrates applied LLM engineering for AI roles by focusing on:
-- structured output design with Pydantic schemas
-- annotation workflow for clean ground truth
-- validation and regression testing
-- direct SDK usage without a large framework
-- clear, professional project structure
+| Split | Schema-valid outputs | Mean score | Required skills soft F1 | Preferred skills soft F1 |
+| --- | ---: | ---: | ---: | ---: |
+| All | 63/64 | 0.905 | 0.776 | 0.669 |
+| Dev | 42/43 | 0.904 | 0.803 | 0.723 |
+| Test | 21/21 | 0.906 | 0.722 | 0.558 |
 
-## Workflow
+**One output failed validation.** In `job-055` the model put three skills in both lists. Counting that prediction as zero across all fields gives 0.905 overall. Scoring only the 63 valid outputs gives 0.919. The earlier 0.920 used an older schema and scoring rules. The [benchmark notes](docs/benchmark_snapshot.md) explain the change.
 
-```text
-raw job postings
-  -> LLM draft labels
-  -> human review
-  -> validated JSONL ground truth
-  -> prompt eval runs
-  -> dev/test benchmark comparison
-```
+**The test split measures regression on familiar data.** Thirteen of its 21 postings appeared in the earlier prompt comparison. One employer and title also span both splits. The 0.906 score gives limited evidence about generalization to new postings. The [evaluation protocol](docs/eval_protocol.md) explains how to screen future examples.
 
-The goal is not just to call an LLM. The goal is to build a small, inspectable evaluation loop that can tell whether prompt changes improve extraction quality without silently breaking fields like seniority, remote policy, salary, or skill lists.
+## What the benchmark catches
 
-## Results
-
-Latest eval snapshot using `gpt-4.1-mini` and `extract_v4.txt` on 64 examples:
-
-| Metric | Score |
-| --- | ---: |
-| Overall mean score | 0.920 |
-| Company exact accuracy | 0.984 |
-| Title exact accuracy | 0.938 |
-| Seniority exact accuracy | 0.938 |
-| Employment type exact accuracy | 0.969 |
-| Remote policy exact accuracy | 0.766 |
-| Salary min/max exact accuracy | 0.984 / 1.000 |
-| Required years exact accuracy | 0.953 |
-| Company normalized text score | 0.997 |
-| Title normalized text score | 0.983 |
-| Location normalized text score | 0.913 |
-| Required skills soft F1 | 0.792 |
-| Nice-to-have skills soft F1 | 0.680 |
-
-Latest dev/test benchmark:
-
-| Split | Examples | Overall | Required skills soft F1 | Nice-to-have skills soft F1 | Seniority accuracy |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| dev | 43 | 0.927 | 0.826 | 0.739 | 0.930 |
-| test | 21 | 0.906 | 0.722 | 0.560 | 0.952 |
-
-See [docs/project_summary.md](docs/project_summary.md) for a reviewer-friendly overview and [docs/benchmark_snapshot.md](docs/benchmark_snapshot.md) for the current benchmark summary and error analysis.
+- A prediction that parses as JSON can still violate field constraints or put one skill in both lists.
+- A flexible scorer can give false credit. For example, the scorer distinguishes `C#`, `C++`, `C` and `.NET` while recognizing `RAG` and `retrieval-augmented generation` as equivalents.
+- Easy fields can hide errors. Salary maximum reaches 0.984 exact accuracy, while remote policy reaches 0.750. Matching missing values contributes to the salary score.
 
 ## Known limitations and next improvements
 
 - Remote policy is the weakest high-level field because job postings often mix remote, hybrid, onsite, and location-eligibility language.
 - Location extraction still has edge cases around multi-location roles, remote roles with state restrictions, and recruiter-provided locations that conflict with the body text.
 - Required vs nice-to-have skills are difficult to separate when postings list tools, responsibilities, and preferences in the same paragraph.
-- The dataset is intentionally small and inspectable; adding 20-40 more diverse postings would make the held-out benchmark more representative.
+- A fresh holdout needs independently reviewed postings that were never used for prompt development.
 - The next prompt pass should focus on remote policy rules, location normalization, and cleaner skill-list boundaries.
 
 ## Setup
@@ -243,13 +210,15 @@ python scripts/check_dataset.py
 
 Each split record must use the string `"dev"` or `"test"` for `split`. The dataset checker reports invalid split values—including JSON arrays or objects—alongside ID-alignment and draft-label failures, then exits with status `1`; it does not coerce malformed split values into an assignment.
 
-Run all non-API CI checks, including the fixture replay quality gate:
+Run the offline checks used by GitHub Actions with this command.
 
 ```bash
 make ci
 ```
 
-GitHub Actions runs the same `make ci` target on pushes and pull requests. After tests and data checks pass, it replays saved fixture predictions with overall, seniority, and required-skill quality gates; no API credentials are needed. The replay writes ignored artifacts under `reports/runs/`. The three individual commands above omit this replay gate.
+The full replay checks exact ID coverage and split assignments against the current labels. It compares the scores, validation failures and input hashes with the committed summary. A separate two-example smoke test exercises the generic CLI quality gates and writes ignored reports under `reports/runs/`.
+
+To screen proposed test examples for overlap, run `python scripts/check_holdout.py candidates.jsonl`. See the [candidate format](docs/eval_protocol.md#screening-a-future-holdout).
 
 ## Evaluation
 
@@ -339,7 +308,7 @@ python scripts/run_eval.py \
   --replay-predictions "reports/runs/<run-id>/predictions.jsonl"
 ```
 
-Replay mode is the safest default when reviewing scoring changes: it validates and re-scores the saved `expected` and `actual` labels locally without making model calls. It does not reload ground truth from `data/labeled/labeled_jobs.jsonl`, so label corrections made after the original run are not reflected in replay scores. Use a live eval to measure prompt or model-output changes.
+The generic `run_eval.py` replay differs from `make replay-benchmark` in how it chooses ground truth. It validates and re-scores the saved `expected` and `actual` labels locally without making model calls. It does not reload ground truth from `data/labeled/labeled_jobs.jsonl`, so label corrections made after the original run are not reflected in replay scores. Use a live eval to measure prompt or model-output changes.
 
 Likewise, `--split` filters the saved records' `split` field rather than consulting current split assignments. A full-dataset live run saves `split: null`; replay that file without `--split`, or use predictions from a split-specific run.
 

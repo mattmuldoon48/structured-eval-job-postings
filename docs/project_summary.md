@@ -52,45 +52,8 @@ raw postings -> draft labels -> human review -> validated labels -> prompt eval 
 - 21 test examples
 - Roles include AI/ML engineering, agentic AI, MLOps, AI platform, full-stack AI, robotics, healthcare AI, fintech AI, and government/clearance roles
 
-## Current Result
+## Reproducing the benchmark
 
-Using `gpt-4.1-mini` and `extract_v4.txt`:
+Run `make replay-benchmark` after installation. The [benchmark snapshot](benchmark_snapshot.md) shows the contribution of each field. The saved outputs score 0.905 overall when a rejected prediction receives zero. The test split scores 0.906, with 13 of its 21 examples previously used for prompt comparison.
 
-| Evaluation | Score |
-| --- | ---: |
-| Full dataset overall | 0.920 |
-| Dev overall | 0.927 |
-| Test overall | 0.906 |
-| Test gap | -0.021 |
-
-Selected field scores:
-
-| Field / metric | Score |
-| --- | ---: |
-| Company exact accuracy | 0.984 |
-| Seniority exact accuracy | 0.938 |
-| Employment type exact accuracy | 0.969 |
-| Required years exact accuracy | 0.953 |
-| Required skills soft F1 | 0.792 |
-| Nice-to-have skills soft F1 | 0.680 |
-
-## What Improved
-
-Prompt iteration produced measurable gains:
-
-- `extract_v2.txt` tightened conservative extraction behavior.
-- `extract_v3.txt` fixed seniority by adding explicit years-of-experience rules.
-- `extract_v4.txt` refined skill-list extraction and improved skill F1.
-
-The benchmark now shows a healthy dev/test gap and gives a clear error profile for future work.
-
-## Remaining Work
-
-The biggest remaining quality target is remote/location extraction. Many postings mix office location, remote eligibility, relocation language, occasional travel, and work-setting labels in inconsistent ways. That makes `remote_policy` and exact `location` harder than salary or seniority.
-
-Good next improvements:
-
-- tighten remote/location labeling policy
-- add a lightweight report viewer
-- expand to about 100 reviewed examples
-- add provider abstraction for Anthropic/Gemini
+The next evaluation should freeze a new, independently reviewed holdout. The [overlap checker](eval_protocol.md#screening-a-future-holdout) flags repeated IDs, employer and title matches and closely related text. Review remote-work eligibility and distinctions between required and preferred skills before measuring a new prompt.
