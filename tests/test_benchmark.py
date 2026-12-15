@@ -78,6 +78,18 @@ def test_holdout_audit_catches_shared_role_and_near_duplicate_text():
     ]
 
 
+def test_holdout_flags_five_word_overlap_at_80_percent_but_not_below():
+    text = "Design APIs and maintain reliable cloud data"
+    known = example("known", text + " pipelines")
+    at_cutoff = example("cutoff", text + " pipelines globally")
+    below = example("below", text)
+
+    # The candidates share 4 of 5 and 3 of 4 distinct five-word sequences, respectively.
+    assert conflicts([known], [at_cutoff, below], within=False) == [
+        {"id": "cutoff", "matches": "known", "reason": "similar text"}
+    ]
+
+
 def test_holdout_rejects_reused_id_or_text_but_unknown_employer_is_not_a_match():
     a, b = example("one", "Design software"), example("two", "Manage a team")
     assert conflicts([a], [b]) == []
