@@ -10,11 +10,15 @@ from rich.console import Console
 from rich.table import Table
 
 from structured_eval.evaluate import (
+    EXACT_FIELDS,
+    LIST_FIELDS,
+    NORMALIZED_FIELDS,
     EvalAccumulator,
     estimate_cost,
     evaluate_quality_gates,
     example_mismatches,
     load_jsonl,
+    parse_metric_gate,
     score_prediction_records,
     summarize_usage,
 )
@@ -30,6 +34,12 @@ LABELED_PATH = ROOT / "data" / "labeled" / "labeled_jobs.jsonl"
 SPLITS_PATH = ROOT / "data" / "splits" / "job_splits.jsonl"
 PROMPTS_DIR = ROOT / "prompts"
 REPORTS_DIR = ROOT / "reports" / "runs"
+METRIC_FIELDS = {
+    "exact_accuracy": EXACT_FIELDS,
+    "normalized_text_score": NORMALIZED_FIELDS,
+    "exact_list_f1": LIST_FIELDS,
+    "soft_list_f1": LIST_FIELDS,
+}
 console = Console()
 
 
@@ -239,6 +249,15 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be a positive integer")
+    if args.min_overall is not None and not 0 <= args.min_overall <= 1:
+        parser.error("--min-overall must be between 0 and 1")
+    for gate in args.min_metric:
+        try:
+            group, field, _ = parse_metric_gate(gate)
+        except ValueError as exc:
+            parser.error(f"--min-metric {gate!r}: {exc}")
+        if field not in METRIC_FIELDS.get(group, ()):
+            parser.error(f"--min-metric targets an unknown metric: {group}.{field}")
     return args
 
 

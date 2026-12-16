@@ -41,6 +41,32 @@ def test_same_second_replays_preserve_separate_run_artifacts(tmp_path, monkeypat
 
 
 @pytest.mark.parametrize(
+    ("option", "value"),
+    [
+        ("--min-overall", "1.1"),
+        ("--min-overall", "nan"),
+        ("--min-metric", "exact_accuracy.remote_policy=-1"),
+        ("--min-metric", "exact_accuracy.remote_polic=0.8"),
+        ("--min-metric", "normalized_text_score.salary_min=0.8"),
+        ("--min-metric", "overall_mean_score.foo=0.8"),
+        ("--min-metric", "missing-threshold"),
+    ],
+)
+def test_invalid_gates_stop_before_live_evaluation(tmp_path, monkeypatch, capsys, option, value):
+    reports = tmp_path / "runs"
+    monkeypatch.setattr(run_eval, "REPORTS_DIR", reports)
+    monkeypatch.setattr(run_eval, "run_live_eval", lambda *args: pytest.fail("live evaluation started"))
+    monkeypatch.setattr(sys, "argv", ["run_eval.py", option, value])
+
+    with pytest.raises(SystemExit) as error:
+        run_eval.run()
+
+    assert error.value.code == 2
+    assert option in capsys.readouterr().err
+    assert not reports.exists()
+
+
+@pytest.mark.parametrize(
     ("gate_args", "expected_status"),
     [
         pytest.param([], None, id="ungated"),
