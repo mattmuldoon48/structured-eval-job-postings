@@ -54,7 +54,9 @@ def render_mismatch_summary(grouped: dict[str, list[dict[str, Any]]], examples_p
         for mismatch in mismatches[:examples_per_field]:
             console.print(
                 f"- {mismatch['id']} ({mismatch['metric']}, score {mismatch['score']:.3f}) "
-                f"expected={mismatch['expected']!r} actual={mismatch['actual']!r}"
+                f"expected={mismatch['expected']!r} actual={mismatch['actual']!r}",
+                markup=False,
+                emoji=False,
             )
 
 

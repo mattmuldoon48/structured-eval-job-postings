@@ -1,4 +1,6 @@
-from scripts.analyze_run import collect_mismatches
+from rich.console import Console
+
+from scripts import analyze_run
 from structured_eval.schema import JobPostingLabel
 
 
@@ -18,7 +20,7 @@ def test_collect_mismatches_groups_by_field():
         required_skills=["Java"],
     )
 
-    grouped = collect_mismatches(
+    grouped = analyze_run.collect_mismatches(
         [
             {
                 "id": "job-001",
@@ -33,3 +35,21 @@ def test_collect_mismatches_groups_by_field():
     assert "remote_policy" in grouped
     assert "required_skills" in grouped
     assert grouped["remote_policy"][0]["id"] == "job-001"
+
+
+def test_mismatch_examples_preserve_literal_prediction_text(monkeypatch, capsys):
+    monkeypatch.setattr(analyze_run, "console", Console(width=160, color_system=None))
+    mismatch = {
+        "id": "job-[draft]",
+        "metric": "normalized_text_score",
+        "score": 0.0,
+        "expected": "[remote] developer",
+        "actual": "ML [/team] :rocket:",
+    }
+
+    analyze_run.render_mismatch_summary({"title": [mismatch]}, examples_per_field=1)
+
+    output = capsys.readouterr().out
+    assert "job-[draft]" in output
+    assert "expected='[remote] developer'" in output
+    assert "actual='ML [/team] :rocket:'" in output
