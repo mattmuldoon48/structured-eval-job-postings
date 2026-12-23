@@ -1,5 +1,6 @@
 import pytest
 
+from scripts import check_dataset
 from structured_eval.dataset_checks import duplicate_ids, validate_dataset_integrity
 
 
@@ -19,6 +20,21 @@ def test_duplicate_ids_ignores_mixed_invalid_ids():
     ]
 
     assert duplicate_ids(records) == ["job-002"]
+
+
+def test_dataset_check_rejects_empty_inputs(tmp_path, monkeypatch, capsys):
+    for name in ("RAW_PATH", "LABELED_PATH", "SPLITS_PATH"):
+        path = tmp_path / f"{name}.jsonl"
+        path.write_text(" \n\t\n", encoding="utf-8")
+        monkeypatch.setattr(check_dataset, name, path)
+
+    with pytest.raises(SystemExit) as error:
+        check_dataset.run()
+
+    assert error.value.code == 1
+    output = capsys.readouterr().out
+    for name in ("raw", "labeled", "split"):
+        assert f"{name} records must contain at least one entry" in output
 
 
 def test_validate_dataset_integrity_passes_matching_records():

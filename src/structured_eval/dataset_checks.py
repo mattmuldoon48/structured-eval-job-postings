@@ -38,6 +38,9 @@ def validate_dataset_integrity(
         ("labeled", labeled_records),
         ("split", split_records),
     ]:
+        if not records:
+            failures.append(f"{name} records must contain at least one entry")
+            continue
         invalid_positions = [
             str(position)
             for position, record in enumerate(records, start=1)
