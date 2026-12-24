@@ -1,8 +1,35 @@
+import sys
 from pathlib import Path
 
 import pytest
 
+from scripts import create_splits
 from structured_eval.splits import assign_split, build_split_records, load_split_map, normalized_ratios
+
+
+@pytest.mark.parametrize("alias", ["direct", "nested", "symlink", "hardlink"])
+def test_create_splits_refuses_to_overwrite_raw_postings(tmp_path: Path, monkeypatch, capsys, alias):
+    raw = tmp_path / "raw.jsonl"
+    original = b'{"id":"job-001","text":"Keep this posting"}\n'
+    raw.write_bytes(original)
+    output = tmp_path / "splits.jsonl"
+    if alias == "direct":
+        output = raw
+    elif alias == "nested":
+        output = tmp_path / "new" / ".." / raw.name
+    elif alias == "symlink":
+        output.symlink_to(raw)
+    else:
+        output.hardlink_to(raw)
+
+    monkeypatch.setattr(create_splits, "RAW_PATH", raw)
+    monkeypatch.setattr(sys, "argv", ["create_splits.py", "--output", str(output)])
+    with pytest.raises(SystemExit) as exc:
+        create_splits.run()
+
+    assert exc.value.code == 2
+    assert "--output must differ from the raw postings file" in capsys.readouterr().err
+    assert raw.read_bytes() == original
 
 
 def test_assign_split_is_deterministic():

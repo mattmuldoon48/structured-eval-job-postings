@@ -19,7 +19,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Create deterministic train/dev/test-style split assignments.")
     parser.add_argument("--seed", default="job-posting-eval", help="Seed used for deterministic split assignment.")
     parser.add_argument("--output", type=Path, default=SPLITS_PATH, help="Output JSONL split file.")
-    return parser.parse_args()
+    args = parser.parse_args()
+    output = args.output.resolve()
+    if output.exists() and output.samefile(RAW_PATH):
+        parser.error("--output must differ from the raw postings file")
+    return args
 
 
 def run() -> None:
