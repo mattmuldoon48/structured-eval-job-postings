@@ -34,8 +34,9 @@ def prompt_job_text() -> str:
     while True:
         line = input()
         if line.strip() == END_MARKER:
-            if lines:
+            if any(part.strip() for part in lines):
                 break
+            lines.clear()
             console.print("[yellow]Please enter some text before ending the posting.[/yellow]")
             continue
         lines.append(line)
